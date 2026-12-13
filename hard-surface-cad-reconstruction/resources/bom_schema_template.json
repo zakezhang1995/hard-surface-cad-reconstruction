@@ -1,0 +1,83 @@
+{
+  "asset_name": "<Asset_Name_Here>",
+  "tier_target": "Tier3.5_SlicedLoft_Tier4Lookdev",
+  "coordinate_system": {
+    "kernel": "Forma Right-Handed Z-up",
+    "unit": "cm",
+    "normalized_length_L": 100.0,
+    "front_axis": "-Y",
+    "mirror_plane": "X=0.0",
+    "ground_plane": "Z=0.000"
+  },
+  "spatial_priors": {
+    "primary_ai_mesh": "<path_to_primary_fbx_or_glb>",
+    "secondary_topology_donor": "<optional_path_or_null>",
+    "reference_2d_images": [
+      "<hero_34_photo.png>",
+      "<ortho_side_photo.png>"
+    ],
+    "detected_ai_hallucinations": [
+      "Document any missing axles, vertical squash, left-right inversions, or scale errors before modeling"
+    ]
+  },
+  "interface_contracts": {
+    "envelope_cm": {
+      "x_range": [-18.0, 18.0],
+      "y_range": [-50.0, 50.0],
+      "z_range": [0.0, 40.0]
+    },
+    "mating_planes": [
+      {
+        "name": "firewall_interface",
+        "plane": "Y=-32.4",
+        "x_span": [-13.1, 13.1],
+        "z_span": [14.0, 29.4]
+      }
+    ],
+    "minimum_clearances_cm": [
+      {
+        "between": ["wheel_outer", "fender_arch_under"],
+        "min_gap_cm": 1.5
+      }
+    ]
+  },
+  "l4_hardware_libraries": [
+    {
+      "file": "01_L4_MicroHardware/lib_fasteners_and_armor.forma",
+      "prototypes": ["l4_flanged_hex_bolt_z", "l4_countersunk_socket_y", "l4_seam_clamp", "l4_grab_handle"]
+    }
+  ],
+  "l1_systems_and_l2_subassemblies": [
+    {
+      "l1_system": "L1_01_LoadBearing_Chassis_Drivetrain",
+      "l2_subassemblies": [
+        {
+          "id": "L2_C1_MainFrame",
+          "supported_by": "L2_C2_Axles_Suspension",
+          "modeling_strategy": "C-channel extrusions + crossmembers + rivet arrays",
+          "slice_driven": false
+        }
+      ]
+    },
+    {
+      "l1_system": "L1_02_ArmoredShell_Exterior",
+      "l2_subassemblies": [
+        {
+          "id": "L2_H1_TaperedShell_Grille",
+          "supported_by": "L2_C1_MainFrame",
+          "modeling_strategy": "Multi-station loft driven by AI mesh X-Z slices + 0.16cm physical seams over dark sub-core",
+          "slice_driven": true
+        }
+      ]
+    }
+  ],
+  "verification_gates": {
+    "strict_watertight_required": true,
+    "max_non_manifold_edges": 0,
+    "max_degenerate_faces": 0,
+    "max_grounding_err_cm": 0.03,
+    "max_symmetry_err_cm": 0.05,
+    "bvh_outer_within_1cm_pct_target": 90.0,
+    "bvh_chamfer_mean_cm_target": 0.50
+  }
+}

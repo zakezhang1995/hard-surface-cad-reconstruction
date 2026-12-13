@@ -1,0 +1,65 @@
+# ============================================================================
+# common_industrial_materials_macros.forma
+# Portable Starter Library: 18 Industrial PBR Materials + Verified CAD Macros
+# Coordinate Standard: Forma Right-Handed Z-up, units("cm"), L = 100.0 cm
+#   -Y = Front (-50.0), +Y = Rear (+50.0), X = 0 Mirror Plane, Z = 0.000 Ground
+# ============================================================================
+
+units("cm")
+
+# --- 18 Calibrated Industrial Hard-Surface PBR Materials ---
+def m_yellow(m)      = m | mat("MAT_ARMOR_YELLOW",      color=(0.70, 0.46, 0.11), metallic=0.16, roughness=0.44)
+def m_yellow_dark(m) = m | mat("MAT_ARMOR_YELLOW_DARK", color=(0.56, 0.36, 0.09), metallic=0.20, roughness=0.48)
+def m_gunmetal(m)    = m | mat("MAT_ARMOR_GUNMETAL",    color=(0.21, 0.23, 0.26), metallic=0.68, roughness=0.42)
+def m_dark(m)        = m | mat("MAT_CHASSIS_DARK",      color=(0.13, 0.14, 0.16), metallic=0.72, roughness=0.48)
+def m_cast_iron(m)   = m | mat("MAT_CAST_IRON",         color=(0.16, 0.17, 0.19), metallic=0.62, roughness=0.62)
+def m_steel_dark(m)  = m | mat("MAT_STEEL_DARK",        color=(0.26, 0.28, 0.31), metallic=0.84, roughness=0.34)
+def m_steel(m)       = m | mat("MAT_STEEL",             color=(0.56, 0.60, 0.64), metallic=0.88, roughness=0.28)
+def m_brake_rotor(m) = m | mat("MAT_BRAKE_ROTOR",       color=(0.64, 0.66, 0.69), metallic=0.92, roughness=0.24)
+def m_chrome(m)      = m | mat("MAT_CHROME",            color=(0.84, 0.87, 0.90), metallic=0.96, roughness=0.12)
+def m_bolt(m)        = m | mat("MAT_BOLT",              color=(0.72, 0.75, 0.78), metallic=0.92, roughness=0.22)
+def m_rubber(m)      = m | mat("MAT_RUBBER",            color=(0.09, 0.09, 0.10), metallic=0.00, roughness=0.88)
+def m_rim(m)         = m | mat("MAT_RIM_GRAY",          color=(0.25, 0.27, 0.30), metallic=0.76, roughness=0.38)
+def m_glass(m)       = m | mat("MAT_GLASS",             color=(0.06, 0.10, 0.13), metallic=0.45, roughness=0.07)
+def m_lens_glass(m)  = m | mat("MAT_LENS_GLASS",        color=(0.82, 0.88, 0.94), metallic=0.10, roughness=0.06, transmission=0.72, ior=1.52)
+def m_mirror(m)      = m | mat("MAT_MIRROR",            color=(0.75, 0.80, 0.84), metallic=0.95, roughness=0.08)
+def m_led_white(m)   = m | mat("MAT_LED_WHITE",         color=(0.95, 0.98, 1.00), metallic=0.00, roughness=0.10, emissive=(0.95, 0.98, 1.00), emissive_strength=3.6)
+def m_tail_red(m)    = m | mat("MAT_TAIL_RED",          color=(0.82, 0.12, 0.10), metallic=0.10, roughness=0.32, emissive=(0.75, 0.08, 0.06), emissive_strength=1.2)
+def m_amber(m)       = m | mat("MAT_AMBER",             color=(0.90, 0.48, 0.06), metallic=0.08, roughness=0.35, emissive=(0.85, 0.42, 0.04), emissive_strength=1.2)
+
+# --- 2D Polygon Profile Helpers (CCW outer loops, CW inner holes) ---
+def rect_ccw(x0, y0, x1, y1) = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+def rect_cw(x0, y0, x1, y1)  = [(x0, y0), (x0, y1), (x1, y1), (x1, y0)]
+def chamfer_rect_ccw(x0, y0, x1, y1, c) = [
+  (x0 + c, y0), (x1 - c, y0), (x1, y0 + c), (x1, y1 - c),
+  (x1 - c, y1), (x0 + c, y1), (x0, y1 - c), (x0, y0 + c)
+]
+def chamfer_rect_cw(x0, y0, x1, y1, c) = [
+  (x0 + c, y0), (x0, y0 + c), (x0, y1 - c), (x0 + c, y1),
+  (x1 - c, y1), (x1, y1 - c), (x1, y0 + c), (x1 - c, y0)
+]
+
+# --- Verified det=+1 Outward-Winding Extrusion Macros ---
+# Extrude (Y, Z) CCW profile along X in [x0, x1]
+def ext_yz(poly, x0, x1) = extrude2d(poly, x0, x1) | rot(90, 0, 0) | rot(0, 0, 90)
+def ext_yz_holes(poly, holes_list, x0, x1) = extrude2d(poly, x0, x1, holes=holes_list) | rot(90, 0, 0) | rot(0, 0, 90)
+
+# Extrude (X, Z) CCW profile along Y in [y0, y1]
+def ext_xz(poly, y0, y1) = extrude2d(poly, -y1, -y0) | rot(90, 0, 0)
+def ext_xz_holes(poly, holes_list, y0, y1) = extrude2d(poly, -y1, -y0, holes=holes_list) | rot(90, 0, 0)
+
+# --- Universal L4 Starter Fasteners ---
+def l4_flanged_hex_bolt_z(r=0.22, h=0.38) = m_bolt(
+  cyl(r * 1.42, h * 0.24, segs=16, axis=z) | move(0, 0, -h * 0.28)
+  | add(cyl(r, h * 0.72, segs=6, axis=z) | move(0, 0, h * 0.14))
+  | add(cyl(r * 0.56, h * 0.22, segs=12, axis=z) | move(0, 0, h * 0.44))
+)
+def l4_flanged_hex_bolt_x(r=0.22, h=0.38) = l4_flanged_hex_bolt_z(r, h) | rot(0, 90, 0)
+def l4_flanged_hex_bolt_y(r=0.22, h=0.38) = l4_flanged_hex_bolt_z(r, h) | rot(-90, 0, 0)
+
+def l4_countersunk_socket_y(r=0.22, h=0.26) = m_bolt(
+  cyl(r * 1.35, h * 0.35, segs=16, axis=y)
+  | add(cyl(r * 0.92, h * 0.70, segs=16, axis=y) | move(0, -h * 0.25, 0))
+) | add(m_dark(
+  cyl(r * 0.50, h * 0.35, segs=6, axis=y) | move(0, -h * 0.52, 0)
+))
